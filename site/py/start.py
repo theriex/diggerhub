@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFont
 import json
 import datetime
 
-CACHE_BUST_PARAM = "v=261128"  # Updated via ../../build/cachev.js
+CACHE_BUST_PARAM = "v=261207"  # Updated via ../../build/cachev.js
 
 INDEXHTML = """
 <!doctype html>
@@ -147,17 +147,17 @@ FLOWCONTENTHTML = """
 
 <div id="quickdispdiv" class="textcontentdiv">
 
-Digger is a shuffle-style music library player with the controls you need to
-match selection to your listening context. Mark up what's playing as you
-feel. Adjust the <em>Energy Level</em> range you want, whether you are
-listening in a <em>flow</em> state, what <em>Approachability</em> range you
-want, whether you are listening with others, and more. Play your library.
+Digger is a shuffle-style library player with controls to match music for
+your listening context. Set the <em>Energy Level</em> range you want,
+whether you are listening in a <em>flow</em> state, whether you are
+listening with others, what <em>Approachability</em> works, and more. Adjust
+the playing song as you feel. Play your library.
 
 </div>
 
 <div id="playfeaturesdiv" class="boxedcontentdiv">
 <table>
-<tr><td><img class="featureico" src="img/deck.png"/></td><td>Continuous tuneable library select.</td></tr>
+<tr><td><img class="featureico" src="img/deck.png"/></td><td>Continuous tuneable library selection.</td></tr>
 <tr><td><img class="featureico" src="img/album.png"/></td><td>Switch to (or from) album listening anytime.</td></tr>
 <tr><td><img class="featureico" src="img/search.png"/></td><td>Fast find music by Artist, Album, Title, genre/keyword and personal notes.</td></tr>
 </table>
@@ -207,7 +207,7 @@ Here's some sample screenshots using a subset of Eric's library. Your music tast
 </div>
 
 <div class="annoscrdiv">
-<div>Dark mode, chill flow, not too easy. </div>
+<div>Dark mode, chill flow, edgy. </div>
 <div class="scrnshotdiv"><img src="docs/screenshots/05darkedge.png"/></div>
 </div>
 
@@ -215,11 +215,11 @@ Here's some sample screenshots using a subset of Eric's library. Your music tast
 
 <div id="joinindispdiv" class="textcontentdiv">
 
-Digger is <a href="https://github.com/theriex/digger">FOSS</a>. Build it
-yourself and use anything you want. Optionally sign in to DiggerHub from
-Digger to backup and sync your song markup, share top songs for the week,
-and more. Bookmark new music for consideration from your DiggerHub profile
-page.
+Digger is <a href="https://github.com/theriex/digger">FOSS</a>. Download
+prebuilt executables or build it yourself. Use anything you want in your own
+projects. Optionally sign in on DiggerHub from Digger to backup and sync your
+song markups, share top songs for the week, and more. Bookmark new music for
+consideration from your DiggerHub listener page.
 
 </div>
 
