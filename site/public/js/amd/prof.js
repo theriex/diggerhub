@@ -150,14 +150,26 @@ app.prof = (function () {
                               placeholder:iphs[fld]},
                  (bmk[fld] || "")]); } }
         function formAttrVal (fld, itype, bmk) {
-            var label = fld;
+            if(itype === "tstamp" && 
+               (!bmk || !bmk.created ||
+                (fld === "mod" && bmk.modified.startsWith(bmk.created)))) {
+                return ""; }
+            const av = {label:fld, input:""};
             if(fld === "url") {
-                label = jt.tac2html(
+                av.label = jt.tac2html(
                     ["a", {href:bmk.url, onclick:mdfs("edb.openurl")},
                      "URL"]); }
+            if(itype === "tstamp") {
+                av.input = bmk.created;
+                if(fld === "mod") {
+                    av.input = bmk.modified; }
+                av.input = jt.tac2html(["span", {cla:"edbformtstampspan"},
+                                        av.input]); }
+            else {
+                av.input = formValInput(fld, itype); }
             return jt.tac2html(
-                [["div", {cla:"edbformattrdiv"}, label],
-                 ["div", {cla:"edbformvalindiv"}, formValInput(fld, itype)]]); }
+                [["div", {cla:"edbformattrdiv"}, av.label],
+                 ["div", {cla:"edbformvalindiv"}, av.input]]); }
         function formline (content) {
             return ["div", {cla:"edbformlinediv"}, content]; }
         function readFormFieldValues () {
@@ -278,6 +290,8 @@ app.prof = (function () {
                   formline(formAttrVal("ab", "string")),
                   formline(formAttrVal("nt", "text")),
                   formline(formAttrVal("haf", "string")),
+                  formline(formAttrVal("cre", "tstamp", bmk)),
+                  formline(formAttrVal("mod", "tstamp", bmk)),
                   ["div", {id:"edbformactionsdiv"},
                    [["div", {id:"edbformactmsgdiv"}],
                     ["div", {id:"edbformbuttonsdiv", cla:"dlgbuttonsdiv"},

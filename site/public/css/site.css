@@ -318,6 +318,7 @@ h3 { font-weight:normal; text-align:center; margin-bottom:0px; }
 .edbformattrdiv { display:inline-block; text-align:right; font-size: small;
   width:34px; margin-right: 5px; }
 .edbformvalindiv { display:inline-block; vertical-align:middle; }
+.edbformtstampspan { font-size:small; }
 .clickabletr { cursor:pointer; }
 .bmfldtd {}
 .bmfldnowrap { white-space:nowrap; }
