@@ -358,7 +358,7 @@ app.login = (function () {
         const hublink = jt.tac2html(
             ["a", {href:"https://diggerhub.com"}, "DiggerHub"]);
         const bprgnm = "beta1";
-        const progmax = 10;  //Clear all Active stints before changing.
+        const progmax = 2;  //Clear all Active StInt before changing.
         const btpdivs = ["btphellodiv", "btpnavdiv", "btpdetdiv", "btpcpdiv"];
         var btst = null;   //beta test program general status
         var acct = null;   //tester DigAcc
