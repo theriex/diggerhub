@@ -4,6 +4,8 @@
 #pylint: disable=logging-not-lazy
 #pylint: disable=too-many-arguments
 #pylint: disable=line-too-long
+#pylint: disable=consider-using-from-import
+#pylint: disable=too-many-positional-arguments
 
 import logging
 import hmac
@@ -217,6 +219,7 @@ def authenticate():
         logging.info("  reqtok: " + reqtok)
         logging.info("  srvtok: " + srvtok)
         raise ValueError("Wrong password")
+    digacc["authts"] = dbacc.nowISO()
     return digacc, srvtok
 
 
@@ -512,6 +515,14 @@ You will get a response email back in a few days after your data has been delete
         body = body.replace("$TIMESTAMP", ts)
         body = body.replace("$WIPEPIN", wipepin)
         send_mail(digacc["email"], subj, body)
+    except ValueError as e:
+        return serve_value_error(e)
+    return respJSON([digacc, token], audience="private")
+
+
+def curracc():
+    try:
+        digacc, token = authenticate()
     except ValueError as e:
         return serve_value_error(e)
     return respJSON([digacc, token], audience="private")

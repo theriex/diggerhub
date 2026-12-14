@@ -68,6 +68,10 @@ def emsupp():  # params: auth, subj, body
 def deleteme():  # params: auth, tzoff
     return util.secure(util.deleteme)
 
+@app.route('/api/curracc')
+def curracc():   # params: auth
+    return util.secure(util.curracc)
+
 ####### Local song data and collaboration actions:
 
 @app.route('/api/hubsync', methods=['GET', 'POST'])
