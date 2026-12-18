@@ -25,7 +25,7 @@ import py.dbacc as dbacc
 import py.mconf as mconf
 
 def version():
-    return "v1.7.0"
+    return "v1.7.01"
 
 def supnm():
     return "sup2"

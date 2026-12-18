@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFont
 import json
 import datetime
 
-CACHE_BUST_PARAM = "v=261214"  # Updated via ../../build/cachev.js
+CACHE_BUST_PARAM = "v=261218"  # Updated via ../../build/cachev.js
 
 INDEXHTML = """
 <!doctype html>
