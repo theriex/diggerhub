@@ -524,6 +524,31 @@ app.prof = (function () {
                 ["a", {href:"#more",
                        onclick:mdfs("home.toglen", "slen", "slentoga")},
                  dst.slen])); }
+        function bookmarkDetailsDisplayHTML(bmk) {
+            var haf = "";
+            if(bmk.haf) {
+                haf = "Heard about from " + bmk.haf; }
+            return jt.tac2html(
+                [["div", {cla:"bmkdetcontdiv", id:"bmkdetcontdiv" + bmk.dsId},
+                  [["div", {cla:"bmkdetar"}, bmk.ar],
+                   ["div", {cla:"bmkdettabdiv"},
+                    [["span", {cla:"bmkdettype"}, bmk.bmt + ": "],
+                     ["span", {cla:"bmkdetaburl"},
+                      ["a", {href:bmk.url,
+                             onclick:"window.open('" + bmk.url +
+                                     "');return false"},
+                       ["span", {cla:"bmkdetaburlspan"},
+                        bmk.ab]]]]],
+                   ["div", {cla:"bmkdetcshafdiv"},
+                    [["span", {cla:"bmkdetcs"}, bmk.cs],
+                     ["span", {cla:"bmkdethaf"}, haf]]],
+                   ["div", {cla:"bmkdetnt"}, bmk.nt]]],
+                 ["div", {cla:"bmkdetcopydiv"},
+                  [["button", {type:"button", id:"bmk2clipb",
+                               onclick:mdfs("home.copyBmkToClipboard",
+                                            bmk.dsId)},
+                    "Copy to Clipboard"],
+                   ["span", {id:"copystatspan" + bmk.dsId}]]]]); }
         function displayBookmarks () {
             if(!rundata.bkmks || !rundata.bkmks.length) {
                 return jt.out("bkmksdiv", "No recent bookmarke"); }
@@ -532,10 +557,14 @@ app.prof = (function () {
                 ["ul", {cla:"bmrklist"}, bmks.map((b) =>
                     ["li",
                      [["span", b.cs],
-                      ["a", {href:"#" + b.dsId,
-                             onclick:"window.open('" + b.url +
-                                     "');return false"},
-                       mgrs.util.bookmarkIdentHTML(b)]]])]));
+                      ["a", {href:"?b=" + b.dsId, 
+                             onclick:mdfs("home.togbdet", "bdetdiv" + b.dsId)},
+                       mgrs.util.bookmarkIdentHTML(b)],
+                      ["div", {id:"bdetdiv" + b.dsId, cla:"bdetdiv",
+                               style:"display:none"},
+                       bookmarkDetailsDisplayHTML(b)]]])]));
+            if(bmks[0].cs === "Requested") {
+                mgrs.home.togbdet("bdetdiv" + bmks[0].dsId); }
             jt.out("bmordiv", jt.tac2html(
                 ["a", {href:"#" + (dst.bord === "best"? "recent" : "best"),
                           onclick:(dst.bord === "best"? mdfs("home.byMod") :
@@ -666,11 +695,26 @@ app.prof = (function () {
         byCons: function () {
             dst.bord = "best";
             const pcs = ["Deleted", "Archived", "Pending", "Listened",
-                         "Notable", "Considering", "Collected"];
+                         "Notable", "Considering", "Collected", "Requested"];
             dst.bkmks = rundata.bkmks.slice().sort((a, b) =>
                 (pcs.indexOf(b.cs) - pcs.indexOf(a.cs) ||
                  b.modified.localeCompare(a.modified)));
             displayBookmarks(); },
+        togbdet: function (divid) {
+            const div = jt.byId(divid);
+            if(div) {
+                if(div.style.display === "none") {
+                    div.style.display = "block"; }
+                else {
+                    div.style.display = "none"; } } },
+        copyBmkToClipboard: function (dsId) {
+            const statspanid = "copystatspan" + dsId;
+            const div = jt.byId("bmkdetcontdiv" + dsId);
+            app.svc.copyToClipboard(div.innerText,
+                function () {
+                    jt.out(statspanid, "Details copied to clipboard."); },
+                function () {
+                    jt.out(statspanid, "Clipboard copy failed."); }); },
         closedet: function () {
             jt.out("profelemdetdiv", ""); },
         itemdet: function (fld, idx) {

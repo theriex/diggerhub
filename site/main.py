@@ -184,7 +184,8 @@ def startpage(path):
         path.startswith("api/da")) :   # support release version 1.5.3
         return util.secure(lambda: appdat.hubsync(path))
     refer = flask.request.referrer or ""
-    return util.secure(lambda: start.startpage(path, refer))
+    args = flask.request.args or {}
+    return util.secure(lambda: start.startpage(path, refer, args))
 
 
 # Hook for calling the app directly using python on the command line, which

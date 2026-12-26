@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFont
 import json
 import datetime
 
-CACHE_BUST_PARAM = "v=261218"  # Updated via ../../build/cachev.js
+CACHE_BUST_PARAM = "v=261225"  # Updated via ../../build/cachev.js
 
 INDEXHTML = """
 <!doctype html>
@@ -494,9 +494,11 @@ def acct_by_digname(digname):
     return ""
 
 
-def most_recent_songs(digacc):
+def most_recent_songs(digacc, itemreq):
     if not digacc:
         return ""
+    if itemreq["type"] == "s":
+        logging.info("most_recent_songs itemreq not supported")
     # 5 weeks back ought to be enough for reasonable data
     dback = datetime.datetime.now(datetime.UTC) - datetime.timedelta(days=35)
     where = ("WHERE aid = " + digacc["dsId"] +
@@ -506,13 +508,19 @@ def most_recent_songs(digacc):
     return songs
 
 
-def most_recent_bookmarks(digacc):
+def most_recent_bookmarks(digacc, itemreq):
     if not digacc:
         return ""
     where = ("WHERE aid = " + digacc["dsId"] +
              " AND cs != \"Deleted\"" +
              " ORDER BY modified DESC LIMIT 100")
     bkmks = dbacc.query_entity("Bookmark", where)
+    if itemreq["type"] == "b":
+        logging.info("most_recent_bookmarks id: " + itemreq["id"])
+        bkmks = [b for b in bkmks if str(b["dsId"]) != str(itemreq["id"])]
+        rbmk = dbacc.cfbk("Bookmark", "dsId", itemreq["id"], required=True)
+        rbmk["cs"] = "Requested"
+        bkmks.insert(0, rbmk)
     return bkmks
 
 
@@ -530,11 +538,18 @@ def listener_page(stinf):
     if len(pes) < 2:
         return fail404()
     digname = pes[1]
-    logging.info("listener_page " + digname + " " + digname)
+    logging.info("listener_page digname: " + digname +
+                 " rawpath: " + stinf["rawpath"])
     digacc = acct_by_digname(digname)
+    itemreq = {"type":None}
+    if "args" in stinf and "b" in stinf["args"]:
+        itemreq["type"] = "b"
+        itemreq["id"] = stinf["args"]["b"]
+        logging.info("listener_page type: " + itemreq["type"] +
+                     ", id: " + itemreq["id"])
     rdo = {"acct": digacc,
-           "songs": most_recent_songs(digacc),
-           "bkmks": most_recent_bookmarks(digacc)}
+           "songs": most_recent_songs(digacc, itemreq),
+           "bkmks": most_recent_bookmarks(digacc, itemreq)}
     return personal_page_response(stinf, rdo)
 
 
@@ -547,7 +562,7 @@ def bookmarks_page(stinf):
         digacc = acct_by_digname(digname)
     rdo = {"acct": digacc,
            "songs": [],
-           "bkmks": most_recent_bookmarks(digacc)}
+           "bkmks": most_recent_bookmarks(digacc, None)}
     return personal_page_response(stinf, rdo)
 
 
@@ -566,7 +581,7 @@ def mainpage(stinf):
 
 # path is everything after the root url slash.  js/css etc need to be found
 # relative to the specified path.
-def startpage(path, refer):
+def startpage(path, refer, args):
     reldocroot = path.split("/")[0]  # "" if empty path
     if reldocroot:  # have at least one level of subdirectory specified
         reldocroot = "".join(["../" for elem in path.split("/")])
@@ -574,6 +589,7 @@ def startpage(path, refer):
         "rawpath": path,
         "path": path.lower(),
         "refer": refer or "",
+        "args": args or {},
         "replace": {
             "$SITEPIC": "$RDRimg/appicon.png?" + CACHE_BUST_PARAM,
             "$RDR": reldocroot,
