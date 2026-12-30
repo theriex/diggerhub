@@ -88,8 +88,10 @@ def user_weekly_top20_send_summary():
 
 def beta_activity_monitoring():
     txt = ""
-    betas = dbacc.query_entity("StInt", "WHERE sitype = \"beta1\"" +
-                               " ORDER BY modified DESC")
+    where = ("WHERE sitype = \"beta1\"" +
+             " AND status IN (\"Pending\", \"Active\", \"Queued\")" +
+             " ORDER BY modified DESC")
+    betas = dbacc.query_entity("StInt", where)
     if len(betas) > 0:
         txt = "\"beta1\" test activity:\n"
     for bt in betas:
