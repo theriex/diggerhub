@@ -395,7 +395,8 @@ app.prof = (function () {
             if(digname) {
                 jt.out("profnamespan", jt.tac2html(
                     ["a", {href:app.util.dr("/listener/" + digname)},
-                     digname])); }
+                     digname]));
+                jt.out("profeditbspan", ""); }
             dispErr(""); }
         function fetchAndDisplayBookmarks () {
             const acct = app.login.getAuth();
@@ -551,7 +552,7 @@ app.prof = (function () {
                    ["span", {id:"copystatspan" + bmk.dsId}]]]]); }
         function displayBookmarks () {
             if(!rundata.bkmks || !rundata.bkmks.length) {
-                return jt.out("bkmksdiv", "No recent bookmarke"); }
+                return jt.out("bkmksdiv", "No recent bookmarks"); }
             const bmks = dst.bkmks.slice(0, dst.blen);
             jt.out("bkmksdiv", jt.tac2html(
                 ["ul", {cla:"bmrklist"}, bmks.map((b) =>
@@ -574,10 +575,6 @@ app.prof = (function () {
                 ["a", {href:"#more",
                        onclick:mdfs("home.toglen", "blen", "blentoga")},
                  dst.blen])); }
-        function displayBookmarkPageAccess () {
-            jt.out("profbkmkaccessdiv", jt.tac2html(
-                ["a", {href:"#update", onclick:mdfs("home.requireAcc4Bkmks")},
-                 "Update"])); }
         function wt20Content () {
             const tsi = {  //top songs info
                 daynames:["Sunday", "Monday", "Tuesday", "Wednesday",
@@ -609,9 +606,10 @@ app.prof = (function () {
                 tsi.html += jt.tac2html(
                     ["a", {href:url,
                            onclick:"window.open('" + url + "');return false"},
-                     ["Best songs from my library",
-                      ["img", {src:app.util.dr("img/rtnwlink.png"),
-                               cla:"ico20"}]]]); }
+                     ["span", {id:"lpgwt20linkspan"},
+                      ["Best of the week",
+                       ["img", {src:app.util.dr("img/rtnwlink.png"),
+                                cla:"ico20"}]]]]); }
             return tsi.html; }
         function songdethtml (s) {
             const eavs = app.player.dispatch("cmt", "elal2txtvals", s);
@@ -651,15 +649,39 @@ app.prof = (function () {
         function updateDiggerCollabLink () {
             jt.out("profcontdisptoplinediv", "");
             if(mgrs.frnd.isCurrentlyFriend()) {
-                jt.out("profcontdisptoplinediv", jt.tac2html(
-                    //PENDING: Open the Digger app if installed on mobile
-                    [["a", {href:"#opendigger",
-                            onclick:"window.open('/');return false"},
-                      "Collaborate with " + rundata.acct.digname],
-                     " on Digger"])); } }
-        function friendManagement () {
-            mgrs.frnd.initFriendManagement("addfrienddiv", rundata.acct,
-                                           updateDiggerCollabLink); }
+                //PENDING: Link to open the Digger app if installed on mobile
+                jt.out("profcontdisptoplinediv", "Collaborate with " +
+                       rundata.acct.digname + " on Digger"); } }
+        function homepageAccountInfoChange () {
+            const auth = app.login.getAuth();
+            if(!auth) { //not signed in, no params or cookie, nothing.
+                jt.out("visitoractionpromptdiv", jt.tac2html(
+                    ["a", {href:"#login",
+                           onclick:mdfs("home.showAccMgmt", "signin")},
+                     "Sign In or Join"]));
+                return; }
+            const acct = app.top.dispatch("aaa", "getAccount");
+            if(!acct) {  //still fetching account info
+                return jt.log("homepageAccountInfoChange no acct"); }
+            if(acct.digname !== rundata.acct.digname) {
+                mgrs.frnd.initFriendManagement("visitoractionpromptdiv",
+                                               rundata.acct,
+                                               updateDiggerCollabLink);
+                return; }
+            //signed in on own listener page
+            jt.out("visitoractionpromptdiv", "");
+            jt.out("profeditbspan", jt.tac2html(
+                ["a", {href:"#acctactions",
+                       onclick:mdfs("home.showAccMgmt", "acctedit")},
+                 ["img", {src:app.util.dr("img/edit.png"), cla:"ico20"}]]));
+            jt.out("profbkmkaccessdiv", jt.tac2html(
+                ["a", {href:"#update", onclick:mdfs("bks.initialize")},
+                 ["img", {src:app.util.dr("img/edit.png"), cla:"ico20"}]]));
+            const url = window.location.href;
+            if(url.endsWith("#resetpassword")) {
+                window.history.replaceState({}, document.title,
+                                            url.slice(0, url.indexOf("#")));
+                mgrs.home.showAccMgmt("resetpassword"); } }
     return {
         songSearchURL: function (t1, t2) {  //primary search term, secondary
             var txt = t1 + " " + t2;  //e.g. title artist
@@ -747,10 +769,24 @@ app.prof = (function () {
                     jt.out(sdivid, "Details copied to clipboard."); },
                 function () {
                     jt.out(sdivid, "Clipboard copy failed."); }); },
-        requireAcc4Bkmks: function () {
-            mgrs.gen.setRequireAccountFunctions(mgrs.bks.initialize,
-                                                mgrs.bks.initialize);
-            mgrs.gen.requireAcc(); },
+        showAccMgmt: function (action) {
+            if(action === "signin") {
+                app.login.dispatch("hua", "registerPostSignInCBF",
+                                   mgrs.home.showAccMgmt);
+                jt.out("visitoractionpromptdiv", "");
+                jt.byId("profacctmgmtdiv").style.display = "block"; }
+            else if(!action) { //just signed in
+                jt.byId("profacctmgmtdiv").style.display = "none"; }
+            else if(action === "acctedit") {
+                const pamdiv = jt.byId("profacctmgmtdiv");
+                if(pamdiv.style.display === "block") {
+                    pamdiv.style.display = "none"; }
+                else {
+                    pamdiv.style.display = "block"; } }
+            else if(action === "resetpassword") {
+                jt.byId("profacctmgmtdiv").style.display = "block";
+                app.top.dispatch("afg", "accountFanGroup",
+                                 "personal", 1); } }, //change password
         wt20init: function (songs) {  //called from login.rpt.initialize
             dst.songs = songs; },
         initialize: function () {
@@ -761,11 +797,14 @@ app.prof = (function () {
             jt.out("profnamespan", rundata.acct.digname);
             jt.out("profcontdispdiv", jt.tac2html(
                 [["div", {id:"profcontdisptoplinediv"}],
-                 ["div", {id:"profmuwkdiv"}, wt20Content()],
+                 ["div", {id:"visitoractionpromptdiv"}],
+                 ["div", {id:"profacctmgmtdiv", style:"display:none"}],
                  ["div", {cla:"profsectionhdrdiv"},
                   [["div", {cla:"psdordiv", id:"sgordiv"}, ""], //e.g. "Top"
                    ["div", {cla:"psdqtdiv", id:"sgqtdiv"}, ""], //e.g. 5
-                   ["div", {cla:"profsectiontitlediv"}, "Songs"]]],
+                   ["div", {cla:"profsectiontitlediv"}, 
+                    ["Songs",
+                     ["div", {id:"profmuwkdiv"}, wt20Content()]]]]],
                  ["div", {id:"songsdiv"}],
                  ["div", {cla:"profsectionhdrdiv"},
                   [["div", {cla:"psdordiv", id:"bmordiv"}, ""], //e.g. "Top"
@@ -774,15 +813,13 @@ app.prof = (function () {
                     ["Bookmarks",
                      ["div", {id:"profbkmkaccessdiv"}]]]]],
                  ["div", {id:"bkmksdiv"}]]));
-            mgrs.home.byBest();   //display songs
+            mgrs.home.byBest();  //display songs
             mgrs.home.byCons();  //display bookmarks
-            app.pdat.addApresDataNotificationTask("displayBookmarkPageAccess",
-                                                  displayBookmarkPageAccess);
-            app.login.dispatch("hua", "initDisplay");
+            app.login.dispatch("hua", "initDisplay", "profacctmgmtdiv");
             app.login.dispatch("hua", "registerPostSignInCBF",
-                               friendManagement);
-            app.pdat.addApresDataNotificationTask("profHomeFriendManagement",
-                                                  friendManagement); }
+                               homepageAccountInfoChange);
+            app.pdat.addApresDataNotificationTask("homepageAccountInfoChange",
+                                                  homepageAccountInfoChange); }
     };  //end mgrs.home returned functions
     }());
 
@@ -820,13 +857,13 @@ app.prof = (function () {
                 [["div", {id:"proftitlelinediv"},
                   [["div", {id:"overnametextdiv"},
                     "Recent listening from"],
-                   ["span", {id:"profnamespan"}]]],
+                   ["span", {id:"profnamespan"}],
+                   ["span", {id:"profeditbspan"}]]],
                  ["div", {id:"hubaccountcontentdiv", cla:"boxedcontentdiv",
                           style:"display:none"}],
                  ["div", {id:"profcontentdiv"},
                   [["div", {id:"profcontdispdiv"}],
-                   ["div", {id:"profelemdetdiv"}]]],
-                 ["div", {id:"addfrienddiv"}]]));
+                   ["div", {id:"profelemdetdiv"}]]]]));
             app.top.dispatch("aaa", "initialize");
             app.top.dispatch("afg", "runOutsideApp", "hubaccountcontentdiv");
             if(app.startPath.startsWith("/listener")) {

@@ -269,6 +269,7 @@ h3 { font-weight:normal; text-align:center; margin-bottom:0px; }
 
 #proftitlelinediv { height:64px; font-size:48px; font-weight:bold;
   padding:10px 0px 0px 70px; margin-top:-10px; }
+#profeditbspan { margin-left:12px; }
 #overnametextdiv { font-size:small; font-weight:normal; font-style:italic; }
 #addfrienddiv { padding:8px 0px 0px 70px; }
 #profcontentdiv { position:relative; }
@@ -287,24 +288,28 @@ h3 { font-weight:normal; text-align:center; margin-bottom:0px; }
 #picommentdiv { font-size:medium; padding-top:5px; }
 #profelemitemsharediv { text-align:center; font-size:small; padding-top:10px; }
 #muwkdiv { padding:7px 0px; }
-#profmuwkdiv { padding-bottom:8px; font-style:italic; font-weight:bold; 
-  padding:0px 0px 8px 70px; }
+#profmuwkdiv { display:inline-block; font-style:italic; font-weight:bold; }
+#lpgwt20linkspan { letter-spacing:normal; text-transform:none;
+  font-size:medium; }
 .profdescth { padding-left:42px; }
 .profmodtd { font-size:small; }
-#profcontdisptoplinediv { margin:-4px 0px 8px 0px; font-size:medium;
+#profcontdisptoplinediv { margin:-4px 0px opx 0px; font-size:medium;
   font-style:italic; }
+#visitoractionpromptdiv { padding:0px 0px 10px 70px; margin-top:-4px;
+  font-style:italic; font-size:small; }
+#profacctmgmtdiv { max-width:300px; }
 .profsectionhdrdiv { font-size:medium; }
 .psdordiv { display:inline-block; font-style:italic; padding:0px 6px 0px 0px; }
 .psdqtdiv { display:inline-block; font-weight:bold; }
 .profsectiontitlediv { letter-spacing:0.4em; text-transform:uppercase;
   font-size:large; font-style:italic; display:inline-block;
-  padding:0px 0px 0px 8px; }
+  padding:0px 0px 0px 10px; }
 .profsectiontitlediv a { padding:0px 6px; }
 .profdispactionsdiv { margin:-12px 0px 4px 200px; font-size:small; }
 #profbkmktitlediv { position:relative; }
 #profbkmkaccessdiv { display:inline-block; vertical-align:middle;
-  margin-left:12px; padding:5px; border-radius:12px; background:white;
-  font-size:small; text-transform:none; letter-spacing:normal; }
+  font-size:small; border-radius:12px; text-transform:none;
+  letter-spacing:normal; }
 #addbookmarklink { margin-left:10px; }
 
 

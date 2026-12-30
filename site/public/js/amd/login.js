@@ -86,15 +86,28 @@ app.login = (function () {
     mgrs.hua = (function () {
         const haid = "hubaccountcontentdiv";
         const psicbfs = [];
+        function removeAuthParamsFromURL () {
+            const parts = {url:window.location.href};
+            parts.hashidx = parts.url.indexOf("#");
+            if(parts.hashidx >=0) {
+                parts.anchor = parts.url.slice(parts.hashidx);
+                parts.url = parts.url.slice(0, parts.hashidx); }
+            parts.qidx = parts.url.indexOf("?");
+            if(parts.qidx >= 0) {
+                parts.url = parts.url.slice(0, parts.qidx); }
+            window.history.replaceState({}, document.title,
+                                        parts.url + (parts.anchor || "")); }
         function initialSignIn (contf, errf) {
             var auth = null;
             if(app.startParams.an && app.startParams.at) {
-                auth = {an:app.startParams.an, at:app.startParams.at}; }
+                auth = {an:app.startParams.an, at:app.startParams.at};
+                removeAuthParamsFromURL(); }
             else {
                 const cookauth = mgrs.ap.read();
                 if(cookauth) {
                     auth = {an:cookauth.authname, at:cookauth.authtoken}; } }
             if(auth) {
+                jt.log("login.hua.initialSignIn have auth.an/at");
                 jt.call("POST", app.util.dr("/api/acctok"), jt.objdata(auth),
                         contf, errf); }
             else {
@@ -102,12 +115,13 @@ app.login = (function () {
         function checkIfSignedIn () {
             initialSignIn(
                 function (accntok) {
+                    jt.log("login.hua.checkIfSignedIn have accntok");
                     app.top.dispatch("hcu", "deserializeAccount", accntok[0]);
                     app.top.dispatch("aaa", "setCurrentAccount",
                                      accntok[0], accntok[1]);
                     authobj = app.top.dispatch("aaa", "getAccount");
                     mgrs.ap.save();
-                    psicbfs.forEach(function (cbf) { cbf(); });
+                    mgrs.hua.callPostSignInCBFs();
                     if(app.startParams.anchor === "resetpassword") {
                         const accdiv = jt.byId("hubaccountcontentdiv");
                         if(accdiv) {
@@ -117,7 +131,8 @@ app.login = (function () {
                     else {
                         app.top.dispatch("afg", "accountFanGroup",
                                          "groups", 2); } },  //messages
-                function () {  //not signed in
+                function (code, errtxt) {  //not signed in
+                    jt.log("login.hua.checkIfSignedIn " + code + ": " + errtxt);
                     app.top.dispatch("afg", "accountFanGroup");
                     if(jt.byId("newacctb")) { //switch to sign in form to start
                         app.top.dispatch("afg", "accountFanGroup",
@@ -131,6 +146,8 @@ app.login = (function () {
                        400); },
         registerPostSignInCBF: function (cbf) {
             psicbfs.push(cbf); },
+        callPostSignInCBFs: function () {
+            psicbfs.forEach(function (cbf) { cbf(); }); },
         initDisplay: function (dispdiv) {
             dispdiv = dispdiv || haid;
             if(!jt.byId(dispdiv)) {  //no account access on home page. Just

@@ -44,7 +44,8 @@ def check_active_beta_testers():
                 tsum += "    " + sti["stdat"] + "\n"
         body += tsum
     if not body:
-        body = "No StInt instances found."
+        logging.info("No StInt instances found.")
+        return
     subj = "beta test activity summary"
     util.send_mail(util.supnm() + "@" + util.domnm(), subj, body,
                    domain=util.domnm())

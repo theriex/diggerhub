@@ -430,6 +430,7 @@ def mailpwr():
         user = dbacc.cfbk("DigAcc", "email", emaddr)
         if user:
             logging.info("mailpwr sending access link to " + emaddr)
+            returl += "listener/" + user["digname"]
             body += "Use this link to access the settings for your account: "
             body += (returl + "?an=" + urllib.parse.quote(user["email"]) +
                      "&at=" + token_for_user(user) + "#resetpassword" +
@@ -439,7 +440,7 @@ def mailpwr():
             body += "You do not have an account for " + emaddr + ". "
             body += "Either you have not signed up yet, or you used "
             body += "a different email address.  To create an account "
-            body += "visit " + returl + "\n\n"
+            body += "sign in on the Digger app " + returl + "\n\n"
         send_mail(emaddr, subj, body)
     except ValueError as e:
         return serve_value_error(e)
