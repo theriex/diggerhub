@@ -65,7 +65,7 @@ def err_tighten(line):
               "stm":r"\[data\s\"([^\"]*)\"\]"},
              {"emk":"Path Traversal Attack (/../) or (/.../)",
               "mid":"Path traversal attack",
-              "stm":r"found within ARGS:([^\]]*)"},
+              "stm":r"found within ([^\s]*)"},
               # "stm":r"REQUEST_URI_RAW:\s([^\"]*)\"\]"},
              {"emk":"/proc/self/environ access",
               "mid":"Process env access",
